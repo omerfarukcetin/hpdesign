@@ -164,3 +164,8 @@ dialog h3{margin:0 0 10px}
 .tpl.prev{padding:0;overflow:hidden;position:relative;aspect-ratio:auto}
 .tpl.prev img{width:100%;display:block}
 .tpl.prev span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:4px 6px;text-align:left}
+
+.auto-box{background:linear-gradient(160deg,color-mix(in srgb,var(--turq) 12%,var(--card)),var(--card));border:1.5px solid color-mix(in srgb,var(--turq) 40%,var(--line));border-radius:14px;padding:12px;margin-bottom:14px}
+.auto-box h3{margin-bottom:4px}
+.tpl.rec{outline:3px solid var(--saffron);outline-offset:-3px}
+.tpl .badge{position:absolute;top:6px;left:6px;background:var(--saffron);color:#1a140e;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px}

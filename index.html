@@ -30,6 +30,17 @@
   <nav class="rail" id="rail"></nav>
   <aside class="panel" id="panel">
     <section data-tab="sablon">
+      <div class="auto-box">
+        <h3>✦ Otomatik oluştur</h3>
+        <p class="hint">Metni yapıştır; bölümlere ayırma, vurgu, şablon seçimi, arka plan ve istersen seslendirme otomatik yapılır.</p>
+        <textarea id="autoText" rows="5" placeholder="Örn: Efendimiz buyurdular ki: Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz. (Buhârî)"></textarea>
+        <div class="checks">
+          <label><input type="checkbox" id="autoBgAi" checked> Konuya uygun yapay zekâ arka planı üret</label>
+          <label><input type="checkbox" id="autoVoice"> Seslendir ve video hazırla (Gemini anahtarı gerekir)</label>
+        </div>
+        <button id="autoGo" class="primary full">✦ Otomatik oluştur</button>
+        <p class="hint" id="autoStatus"></p>
+      </div>
       <h3>Hazır şablonlar</h3>
       <p class="hint">Metnini yaz, bütün şablonlar onunla dolsun. Vurgulamak istediğin kelimeleri <b>*yıldız*</b> arasına al. Boş bırakırsan örnek metinler görünür.</p>
       <div class="content-form" id="contentForm">

@@ -38,6 +38,8 @@
   let aiImgs = (await S.get('aiImgs').catch(() => null)) || [];
   let content = (await S.get('content').catch(() => null)) || {};
   let previewMode = false;
+  let autoBg = null, recommended = []; // otomatik üretimde konuya uygun fotoğraf ve önerilen şablonlar
+  const PHOTO_SCENES = new Set(['daglar', 'gece', 'gunbatimi', 'safak', 'isik', 'deniz', 'gokyuzu', 'col', 'kandiller']);
   // Önizleme çizimi ile kullanıcı işlemleri aynı anda tuvale dokunmasın diye sıraya alınır
   let busy = Promise.resolve();
   function exclusive(fn) { const p = busy.then(() => fn()); busy = p.catch(e => console.error(e)); return p; }
@@ -223,16 +225,20 @@
 
   // ---------- Şablon bağlamı ----------
   const hasContent = () => Object.values(content).some(v => (v || '').trim());
-  function makeCtx() {
+  function makeCtx(tpl) {
     const b = box(), u = unit();
     const ctx = {
       W, H, box: b, u, fmt: F(), brand,
       fonts: ensureFonts,
-      f: (k, def) => hasContent() ? (content[k] || '').trim() : def,
+      f: (k, def) => hasContent() ? ([].concat(k).map(x => (content[x] || '').trim()).find(Boolean) || '').replace(/\*{2,}/g, '*') : def,
       d: def => hasContent() ? '' : def,
       up: upTR,
       area: (yOff, hFrac) => ({ x: b.x, y: b.y + b.h * yOff, w: b.w, h: b.h * hFrac }),
-      bg: setBgGradient, bgColor: setBgColor, scene: setScene,
+      bg: setBgGradient, bgColor: setBgColor,
+      scene: async id => {
+        if (autoBg && PHOTO_SCENES.has(id)) { await setBgImage(autoBg, { auto: true }); setOverlay(tpl && tpl.dark ? '#fff8ea' : '#000000', tpl && tpl.dark ? 'merkez' : 'duz', tpl && tpl.dark ? 0.55 : 0.32); }
+        else await setScene(id);
+      },
       pattern: setPattern, overlay: (c, m, a) => setOverlay(c, m, a),
       brandColor: c => { const bg = ensureBg(); bg.hp = { ...bg.hp, pill: c }; },
       shadow: k => new fabric.Shadow({ color: `rgba(0,0,0,${k})`, blur: 16 * u, offsetY: 4 * u }),
@@ -462,8 +468,11 @@
   $('#rail').onclick = e => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); };
 
   // ---------- Şablonlar & hızlı içerik ----------
+  const orderedTemplates = () => [...recommended.map(id => HPTemplates.find(t => t.id === id)).filter(Boolean), ...HPTemplates.filter(t => !recommended.includes(t.id))];
   function renderTplGrid(previews = {}) {
-    $('#tplGrid').innerHTML = HPTemplates.map(t => previews[t.id]
+    $('#tplGrid').innerHTML = orderedTemplates().map(t => previews[t.id] && recommended.includes(t.id)
+      ? `<div class="tpl prev rec" data-id="${t.id}"><img src="${previews[t.id]}" alt=""><b class="badge">Önerilen</b><span>${t.name}</span></div>`
+      : previews[t.id]
       ? `<div class="tpl prev" data-id="${t.id}"><img src="${previews[t.id]}" alt=""><span>${t.name}</span></div>`
       : `<div class="tpl" data-id="${t.id}" style="background:${t.preview};${t.dark ? 'color:#2b2620' : ''}">${t.ar ? `<span class="ar">${t.ar}</span>` : ''}${t.name}<small>${t.sub}</small></div>`).join('');
   }
@@ -475,7 +484,7 @@
   };
   async function buildTemplate(t) {
     canvas.clear(); canvas.backgroundColor = '#ffffff'; ensureBg();
-    await t.build(makeCtx());
+    await t.build(makeCtx(t));
     orderBg(); refreshAllDecos();
     if (brand.auto && !t.noBrand) await buildBrand();
   }
@@ -493,7 +502,7 @@
     const tmp = new fabric.StaticCanvas(null, { width: W, height: H, enableRetinaScaling: false });
     const mult = Math.min(1, 320 / Math.max(W, H));
     $('#previewBtn').disabled = true;
-    for (const t of HPTemplates) {
+    for (const t of orderedTemplates()) {
       if (t.noPreview) continue;
       if (run !== prevRun) break;
       await exclusive(async () => {
@@ -509,7 +518,137 @@
   const schedulePreviews = debounce(renderPreviews, 700);
   $$('#contentForm [data-f]').forEach(el => { el.value = content[el.dataset.f] || ''; el.addEventListener('input', () => { content[el.dataset.f] = el.value; S.set('content', content).catch(() => { }); schedulePreviews(); }); });
   $('#previewBtn').onclick = renderPreviews;
-  $('#contentClear').onclick = () => { content = {}; $$('#contentForm [data-f]').forEach(el => el.value = ''); S.set('content', content); renderPreviews(); };
+  $('#contentClear').onclick = () => { autoBg = null; recommended = []; content = {}; $$('#contentForm [data-f]').forEach(el => el.value = ''); S.set('content', content); renderPreviews(); };
+
+
+  // ---------- Otomatik oluşturma: metinden tasarıma ----------
+  const TYPE_TPL = {
+    hadis: ['bordo_hadis', 'cerceve_hadis', 'doga_soz', 'gece_etiket', 'hadis'],
+    ayet: ['gece_ayet', 'ayet', 'doga_soz', 'mihrap', 'gece_etiket'],
+    dua: ['mihrap', 'doga_soz', 'gece_etiket', 'sade_soz'],
+    soz: ['doga_soz', 'sade_soz', 'gece_etiket', 'soz', 'cerceve_hadis'],
+    liste: ['liste', 'doga_soz', 'gece_etiket'],
+    kandil: ['kandil', 'gece_etiket', 'gece_ayet', 'mihrap'],
+    cuma: ['cuma', 'gece_etiket', 'doga_soz'],
+    kitap: ['kitap', 'sade_soz', 'doga_soz'],
+  };
+  const TYPE_SCENE = { hadis: 0, soz: 0, ayet: 2, dua: 2, kandil: 2, cuma: 3, liste: 1, kitap: 9 };
+  const AUTO_FIELDS = ['ust', 'metin', 'vurgu', 'alt', 'kapanis', 'kaynak', 'arapca', 'maddeler', 'yt1', 'yt2', 'yt3', 'yt4'];
+  const SPLIT_SCHEMA = { type: 'OBJECT', properties: Object.fromEntries([...AUTO_FIELDS, 'tur', 'gorsel'].map(k => [k, { type: 'STRING' }])), required: ['metin', 'tur'] };
+  async function geminiText(prompt, schema) {
+    const key = V.getKey(); if (!key) throw new Error('anahtar yok');
+    const models = [localStorage.getItem('hp-text-model'), 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean);
+    let last;
+    for (const m of [...new Set(models)]) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0.3 } }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 404) { last = new Error('model yok'); continue; }
+        if (!r.ok) throw new Error((j.error && j.error.message) || 'Gemini ' + r.status);
+        const txt = ((j.candidates || [])[0] || {}).content.parts.map(p => p.text || '').join('');
+        localStorage.setItem('hp-text-model', m);
+        return JSON.parse(txt);
+      } catch (e) { last = e; if (!/model yok/.test(e.message)) throw e; }
+    }
+    throw last || new Error('Model bulunamadı');
+  }
+  async function splitWithGemini(text) {
+    const prompt = `Aşağıdaki metni Huzur Pınarı adlı İslami sosyal medya hesabı için bir gönderi görseline yerleştireceğim. Metni alanlara ayır ve JSON döndür.
+
+KURALLAR:
+- Metnin kelimelerini DEĞİŞTİRME, özetleme, kısaltma, yeni cümle ekleme. Yalnızca böl. Ayet, hadis ve alıntılar harfiyen korunur.
+- Alanlar okuma sırasıyla birleşince metnin tamamını vermeli: ust → metin → vurgu → alt → kapanis.
+- ust: varsa giriş/hitap kısmı (ör. "Efendimiz buyurdular ki;"). Yoksa boş.
+- metin: ana kısım. vurgu: metnin en çarpıcı, 2-6 kelimelik devam parçası (fırça/etiket üstünde tek satır durur). alt: vurgudan sonraki kısım. kapanis: varsa son vurucu cümle.
+- Her alanda uygun yerlere satır sonu (\\n) koy: satır başına 3-6 kelime, dengeli satırlar.
+- metin, alt ve kapanis içinde en önemli 1-3 kelimeyi *yıldız* arasına al (vurgu alanında yıldız kullanma).
+- kaynak: metinde geçen kaynak (ör. "Buhârî", "Bakara Sûresi, 286", kitap adı). Yoksa hadisse "Hadîs-i Şerif", ayetse boş bırak.
+- arapca: metinde Arapça kısım varsa aynen.
+- maddeler: metin numaralı/sıralı maddeler içeriyorsa her maddeyi ayrı satıra yaz (madde başındaki numara olmadan), madde içinde ilk kelimeyi *yıldız* arasına al. Yoksa boş.
+- yt1..yt4: aynı konu için YouTube küçük resmine 4 kısa satırlık çarpıcı başlık (her biri 1-3 kelime, toplam en fazla 8 kelime, metnin anlamına sadık).
+- tur: hadis | ayet | dua | soz | liste | kandil | cuma | kitap (en uygun olan).
+- gorsel: Arka plan için İngilizce kısa görsel tarifi: konuya uygun huzurlu doğa/mimari sahnesi (gün batımı, dağlar, cami, fener, çiçek, yol...). İnsan, hayvan, yazı olmasın.
+- "yaratmak" fiilini Allah dışında hiçbir şey için kullanma.
+
+METİN:
+${text}`;
+    return geminiText(prompt, SPLIT_SCHEMA);
+  }
+  function splitSimple(text) {
+    let t = text.trim().replace(/\r/g, ''); const out = {};
+    const ar = t.match(/[؀-ۿ][؀-ۿ\sً-ْٰۡ]+/g); if (ar) { out.arapca = ar.join(' ').trim(); t = t.replace(/[؀-ۿ][؀-ۿ\sً-ْٰۡ]+/g, '').trim(); }
+    let m = t.match(/\(([^()]{2,60})\)\s*$/) || t.match(/\n\s*[—–-]\s*([^\n]{2,60})$/);
+    if (m) { out.kaynak = m[1].trim(); t = t.slice(0, m.index).trim(); }
+    const items = t.split('\n').filter(l => /^\s*(\d+[.)-]|[•*-])\s+/.test(l));
+    if (items.length >= 2) { out.maddeler = items.map(l => l.replace(/^\s*(\d+[.)-]|[•*-])\s+/, '').replace(/^(\S+)/, '*$1*')).join('\n'); t = t.split('\n').filter(l => !items.includes(l)).join(' ').trim(); }
+    m = t.match(/^(.{5,90}?(buyurdu(lar)?( ki)?|şöyle (buyurdu|dedi)|der ki)[;:,]?)\s+/i);
+    if (m) { out.ust = m[1]; t = t.slice(m[0].length).trim(); }
+    const sents = t.split(/(?<=[.!?;])\s+/).filter(Boolean);
+    if (sents.length >= 3) { out.metin = sents.slice(0, -1).join(' '); out.kapanis = sents[sents.length - 1]; }
+    else if (sents.length === 2) { out.metin = sents[0]; out.kapanis = sents[1]; }
+    else { const w = t.split(/\s+/); if (w.length > 8) { const k = Math.max(3, Math.min(6, Math.round(w.length / 3))); out.metin = w.slice(0, -k).join(' '); out.vurgu = w.slice(-k).join(' '); } else out.metin = t; }
+    const all = text.toLocaleLowerCase('tr-TR');
+    out.tur = out.maddeler ? 'liste' : /kandil/.test(all) ? 'kandil' : /cuma/.test(all) ? 'cuma' : /(buyurdu|hadis|resûlullah|resulullah|peygamber|efendimiz|buhârî|buhari|müslim)/.test(all) ? 'hadis'
+      : (/(sûresi|suresi|ayet)/.test(all) || out.arapca) ? 'ayet' : /(\brabbim\b|rabbena|allah'ım|allahım|ya rab|\bdua\b)/.test(all) ? 'dua' : text.length > 320 ? 'kitap' : 'soz';
+    if (!out.vurgu && out.metin) { // son kısa cümlecik vurgu olsun
+      const cl = out.metin.split(/(?<=[,;:])\s+/);
+      const last = cl[cl.length - 1] || '';
+      if (cl.length >= 2 && last.split(/\s+/).length <= 6) { out.vurgu = last; out.metin = cl.slice(0, -1).join(' '); }
+    }
+    if (out.tur === 'hadis' && !out.kaynak) out.kaynak = 'Hadîs-i Şerif';
+    const ws = (out.vurgu || out.metin || '').split(/\s+/).slice(0, 8); out.yt1 = ws.slice(0, 2).join(' '); out.yt2 = ws.slice(2, 4).join(' '); out.yt3 = ws.slice(4, 6).join(' '); out.yt4 = ws.slice(6, 8).join(' ');
+    // satırları dengele
+    const wrap = s => { if (!s || s.includes('\n')) return s; const w = s.split(/\s+/); if (w.length <= 5) return s; const per = Math.ceil(w.length / Math.ceil(w.length / 5)); const L = []; for (let i = 0; i < w.length; i += per) L.push(w.slice(i, i + per).join(' ')); return L.join('\n'); };
+    ['metin', 'alt', 'kapanis'].forEach(k => out[k] = wrap(out[k]));
+    return out;
+  }
+  $('#autoGo').onclick = async () => {
+    const text = $('#autoText').value.trim(); if (!text) return toast('Önce metni yapıştır.');
+    const st = $('#autoStatus'), btn = $('#autoGo'); btn.disabled = true;
+    try {
+      let f;
+      if (V.getKey()) { st.textContent = 'Metin Gemini ile bölümlere ayrılıyor…'; try { f = await splitWithGemini(text); } catch (e) { st.textContent = 'Gemini bölemedi (' + e.message + '), basit yöntem kullanılıyor…'; } }
+      if (!f) f = splitSimple(text);
+      content = {}; AUTO_FIELDS.forEach(k => { if (f[k] && String(f[k]).trim()) content[k] = String(f[k]).replace(/\\n/g, '\n').trim(); });
+      if (content.vurgu) content.vurgu = content.vurgu.replace(/\*/g, '');
+      S.set('content', content).catch(() => { });
+      $$('#contentForm [data-f]').forEach(el => el.value = content[el.dataset.f] || '');
+      const tur = TYPE_TPL[f.tur] ? f.tur : 'soz';
+      recommended = fmtKey === 'yt_thumb' ? ['yt_kalin', 'yt_altin', ...TYPE_TPL[tur]] : [...TYPE_TPL[tur]];
+      autoBg = null;
+      if ($('#autoBgAi').checked) {
+        st.textContent = 'Konuya uygun arka plan üretiliyor… (10-40 sn)';
+        try {
+          const base = f.gorsel || AI_PRESETS[TYPE_SCENE[tur] || 0][1];
+          const prompt = [base, AI_STYLES[0][1], 'no people, no humans, no animals, no faces', 'no text, no letters, no watermark', 'calm soft area in the center for overlay text'].join(', ');
+          let src = $('#aiProvider').value === 'gemini' && V.getKey() ? await genGemini(prompt) : await genPollinations(prompt);
+          autoBg = await downscaleSrc(src, 2048);
+          aiImgs = [autoBg, ...aiImgs].slice(0, 8); S.set('aiImgs', aiImgs).catch(() => { }); renderAi();
+        } catch (e) { st.textContent = 'Arka plan üretilemedi (' + e.message + '); hazır sahneler kullanılıyor.'; await new Promise(r => setTimeout(r, 1200)); }
+      }
+      st.textContent = 'Tasarım yerleştiriliyor…';
+      await applyTemplate(recommended[0]);
+      renderPreviews();
+      if ($('#autoVoice').checked) {
+        if (!V.getKey()) toast('Seslendirme için Gemini anahtarı gerekiyor (Ses sekmesi).');
+        else {
+          const vt = [content.ust, content.arapca ? '' : '', content.metin, content.vurgu, content.alt, content.kapanis, content.maddeler].filter(Boolean).join('\n').replace(/\*/g, '').replace(/\n+/g, ' ');
+          $('#vText').value = vt; st.textContent = 'Seslendiriliyor…';
+          try {
+            const r = await V.speak({ text: vt, voice: $('#vVoice').value, style: $('#vStyle').value, speed: $('#vSpeed').value });
+            await setVoice(V.pcmToWav(r.b64, r.rate), 'gemini');
+            st.textContent = 'Video hazırlanıyor…';
+            const img = await loadHTMLImage(exportURL('jpg', 0.95));
+            lastVideo = await V.makeVideo({ image: img, audio: voice.buffer, motion: $('#vMotion').value, onProgress: p => { st.textContent = `Video hazırlanıyor… %${Math.round(p * 100)}`; } });
+            const v = $('#vPreview'); v.src = URL.createObjectURL(lastVideo); v.style.display = ''; $('#vVideoBtns').style.display = '';
+          } catch (e) { toast('Seslendirme olmadı: ' + e.message, 4000); }
+        }
+      }
+      st.textContent = `Hazır: “${HPTemplates.find(t => t.id === recommended[0]).name}” uygulandı. Önerilen diğer şablonlar aşağıda; dokunarak değiştirebilir, ✦ Alternatif ile renk deneyebilirsin.` + (lastVideo && $('#autoVoice').checked ? ' Video Ses sekmesinde.' : '');
+    } catch (e) { st.textContent = 'Olmadı: ' + e.message; }
+    finally { btn.disabled = false; }
+  };
 
   // ---------- Metin ekle ----------
   const addText = (...a) => exclusive(() => addTextRaw(...a));

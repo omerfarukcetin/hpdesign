@@ -3,6 +3,7 @@
 Huzur Pınarı sosyal medya hesapları için tarayıcıda çalışan tasarım stüdyosu (PWA).
 
 ## Neler var
+- **✦ Otomatik oluştur:** Metni yapıştır, tek tuşa bas. Gemini metni bölümlere ayırır (kelimelere dokunmadan), vurguları seçer, türünü anlar (hadis, ayet, dua, söz, liste, kandil, cuma, kitap), uygun şablonları önerir, konuya uygun yapay zekâ arka planı üretir; istenirse seslendirip video yapar. Anahtar yoksa basit kurallarla böler.
 - **Hazır şablonlar:** Metni bir kez yaz; tüm şablonlar onunla önizlenir. Biri seçilince açılır. `*yıldız*` arasındaki kelimeler vurgulanır.
   - Gönderi stilleri: Doğa + fırça vurgu, Gece + etiketler, Bordo çerçeve, Çerçeveli hadis, Numaralı liste, Sade söz, Kitap / alıntı
   - YouTube: kalın vurgu (sarı/kırmızı fırça, bölüm no), altın başlık (etiket + yaldız)

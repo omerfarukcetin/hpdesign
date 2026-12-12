@@ -64,6 +64,7 @@ window.HPTemplates = [
         c.text(c.f('metin', '“Kolaylaştırınız,'), { fontFamily: SERIF, fontWeight: 900, fontSize: 78 * u, fill: dark, em: '#7a1a22', lineHeight: 1.1, role: 'ink' }),
         c.text(c.f('vurgu', 'zorlaştırmayınız;'), { fontFamily: SERIF, fontWeight: 900, fontSize: 75 * u, fill: '#fff1c9', role: 'onDeco', deco: { style: 'firca', color: '#7a1a22' } }),
         c.text(c.f('alt', 'müjdeleyiniz, nefret\nettirmeyiniz.”'), { fontFamily: SERIF, fontWeight: 900, fontSize: 70 * u, fill: dark, em: '#7a1a22', lineHeight: 1.1, role: 'ink' }),
+        c.text(c.f('kapanis', ''), { fontFamily: SERIF, fontWeight: 900, fontStyle: 'italic', fontSize: 52 * u, fill: '#7a1a22', em: '#2b0d10', lineHeight: 1.1, role: 'accent' }),
         c.divider(fr.w * 0.7),
         c.text(c.f('kaynak', ''), { fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700, fontSize: 36 * u, fill: '#7a1a22', role: 'accent' }),
       ];
@@ -87,6 +88,7 @@ window.HPTemplates = [
         T(c.f('metin', 'Kadınlara ancak')),
         lab(c.f('vurgu', 'asâlet ve şeref sâhibi'), '#7a1a22'),
         T(c.f('alt', 'kimse değer verir.')),
+        T(c.f('kapanis', ''), { fontStyle: 'italic', fill: '#7a1a22', em: ink }),
         c.divider(fr.w * 0.7),
         T(c.d('Onları ancak')),
         lab(c.d('kötü ve aşağılık'), '#0f3d36'),
@@ -167,10 +169,10 @@ window.HPTemplates = [
       const wide = box.w / box.h > 1.3, area = wide ? { x: box.x - 20 * u, y: box.y, w: box.w * 0.66, h: box.h } : box;
       const big = (t, o = {}) => c.text(c.up(t), { fontFamily: DISPLAY, fontWeight: 900, fontSize: 92 * u, fill: '#ffffff', stroke: '#000000', strokeWidth: 4 * u, paintFirst: 'stroke', lineHeight: 0.95, role: 'ink', shadow: c.shadow(0.7), fit: area.w * 0.92, ...o });
       const items = [
-        big(c.f('ust', 'Bir insana')),
-        big(c.f('vurgu', 'Değer vermek'), { fontSize: 74 * u, fill: '#111111', stroke: null, strokeWidth: 0, shadow: null, role: 'onDeco', deco: { style: 'firca', color: '#ffd21f' } }),
-        big(c.f('metin', 'Onun hayatını'), { fontSize: 80 * u }),
-        big(c.f('kapanis', 'Değiştirir!'), { fontSize: 104 * u, gold: true, stroke: '#5c0a0a', strokeWidth: 3 * u, role: 'gold', deco: { style: 'firca', color: '#c0141a' } }),
+        big(c.f(['yt1', 'ust'], 'Bir insana')),
+        big(c.f(['yt2', 'vurgu'], 'Değer vermek'), { fontSize: 74 * u, fill: '#111111', stroke: null, strokeWidth: 0, shadow: null, role: 'onDeco', deco: { style: 'firca', color: '#ffd21f' } }),
+        big(c.f(['yt3', 'metin'], 'Onun hayatını'), { fontSize: 80 * u }),
+        big(c.f(['yt4', 'kapanis'], 'Değiştirir!'), { fontSize: 104 * u, gold: true, stroke: '#5c0a0a', strokeWidth: 3 * u, role: 'gold', deco: { style: 'firca', color: '#c0141a' } }),
       ];
       c.stack(items, 18 * u, 'center', area); c.add(...items);
       const ep = c.text(c.f('no', '195'), { fontFamily: DISPLAY, fontWeight: 900, fontStyle: 'italic', fontSize: 56 * u, fill: '#ffffff', name: 'Bölüm no', role: 'onDeco', deco: { style: 'serit', color: '#c0141a' }, width: 200 * u });
@@ -186,9 +188,9 @@ window.HPTemplates = [
       await c.scene('gunbatimi'); c.overlay('#000000', 'ust', 0.45);
       const items = [
         c.text(c.f('no', '208'), { fontFamily: SERIF, fontWeight: 900, fontSize: 40 * u, fill: '#fff1c9', name: 'Bölüm no', role: 'onDeco', deco: { style: 'etiket', color: '#0f3d36' } }),
-        c.text(c.up(c.f('ust', 'İnsanı yücelten')), { fit: c.box.w, fontFamily: DISPLAY, fontWeight: 900, fontSize: 88 * u, fill: '#ffffff', stroke: '#000000', strokeWidth: 3 * u, paintFirst: 'stroke', role: 'ink', shadow: c.shadow(0.7) }),
-        c.text(c.up(c.f('vurgu', 'İki büyük')), { fit: c.box.w * 0.85, fontFamily: DISPLAY, fontWeight: 900, fontSize: 80 * u, fill: '#111111', role: 'onDeco', deco: { style: 'etiket', color: '#f3c64e' } }),
-        c.text(c.up(c.f('kapanis', 'Haslet!')), { fit: c.box.w, fontFamily: DISPLAY, fontWeight: 900, fontSize: 150 * u, gold: true, stroke: '#5c3604', strokeWidth: 3 * u, paintFirst: 'stroke', lineHeight: 0.9, role: 'gold', shadow: c.shadow(0.8) }),
+        c.text(c.up(c.f(['yt1', 'ust'], 'İnsanı yücelten')), { fit: c.box.w, fontFamily: DISPLAY, fontWeight: 900, fontSize: 88 * u, fill: '#ffffff', stroke: '#000000', strokeWidth: 3 * u, paintFirst: 'stroke', role: 'ink', shadow: c.shadow(0.7) }),
+        c.text(c.up(c.f(['yt2', 'vurgu'], 'İki büyük')), { fit: c.box.w * 0.85, fontFamily: DISPLAY, fontWeight: 900, fontSize: 80 * u, fill: '#111111', role: 'onDeco', deco: { style: 'etiket', color: '#f3c64e' } }),
+        c.text(c.up(c.f(['yt4', 'yt3', 'kapanis'], 'Haslet!')), { fit: c.box.w, fontFamily: DISPLAY, fontWeight: 900, fontSize: 150 * u, gold: true, stroke: '#5c3604', strokeWidth: 3 * u, paintFirst: 'stroke', lineHeight: 0.9, role: 'gold', shadow: c.shadow(0.8) }),
       ];
       c.stack(items, 16 * u); c.add(...items);
     }
