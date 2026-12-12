@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HP Design — Huzur Pınarı Tasarım Stüdyosu</title>
+<meta name="theme-color" content="#0f7f7c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Montserrat:ital,wght@0,500;0,700;0,800;0,900;1,700&family=Poppins:wght@400;600;800&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Reem+Kufi:wght@400;700&family=Oswald:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo"><img src="icons/icon-192.png" alt=""><b>HP Design</b></div>
+  <select id="fmt" title="Boyut"></select>
+  <div class="spacer"></div>
+  <button id="undo" class="icon" title="Geri al (Ctrl+Z)">↶</button>
+  <button id="redo" class="icon" title="İleri al (Ctrl+Y)">↷</button>
+  <button id="theme" class="icon" title="Tema">◐</button>
+  <button id="saveBtn" class="ghost">Kaydet</button>
+  <button id="dlBtn" class="primary">İndir</button>
+</header>
+
+<main class="app">
+  <nav class="rail" id="rail"></nav>
+  <aside class="panel" id="panel">
+    <section data-tab="sablon">
+      <h3>Şablonlar</h3>
+      <p class="hint">Şablon seçili boyuta göre yerleşir. Yazılara dokunup düzenleyebilirsin.</p>
+      <div class="tpl-grid" id="tplGrid"></div>
+    </section>
+
+    <section data-tab="metin">
+      <h3>Metin ekle</h3>
+      <div class="stack">
+        <button class="add-text h1" data-kind="h1">Başlık ekle</button>
+        <button class="add-text h2" data-kind="h2">Alt başlık ekle</button>
+        <button class="add-text p" data-kind="p">Gövde metni ekle</button>
+        <button class="add-text ar" data-kind="ar">أضف نصًا عربيًا — Arapça metin</button>
+        <button class="add-text src" data-kind="src">Kaynak / künye ekle</button>
+      </div>
+    </section>
+
+    <section data-tab="ogeler">
+      <h3>Şekiller ve süsler</h3>
+      <div class="shape-grid" id="shapeGrid"></div>
+    </section>
+
+    <section data-tab="gorsel">
+      <h3>Görsel</h3>
+      <label class="upload">Görsel yükle<input type="file" id="imgFile" accept="image/*" multiple hidden></label>
+      <p class="hint">Yüklediğin görseli seçip “Arka plan yap” diyebilirsin. Yapay zekâ ile görsel üretme 3. aşamada gelecek.</p>
+      <div class="thumbs" id="recentImgs"></div>
+    </section>
+
+    <section data-tab="arkaplan">
+      <h3>Arka plan</h3>
+      <label class="row">Düz renk <input type="color" id="bgColor" value="#ffffff"></label>
+      <h4>Degrade</h4>
+      <div class="grad-grid" id="gradGrid"></div>
+      <div class="row">
+        <input type="color" id="g1" value="#0f7f7c"><input type="color" id="g2" value="#0a4a48">
+        <select id="gAngle"><option value="180">↓</option><option value="135">↘</option><option value="90">→</option><option value="45">↗</option><option value="radial">◎</option></select>
+        <button id="gApply" class="ghost sm">Uygula</button>
+      </div>
+      <h4>Arka plan görseli</h4>
+      <label class="upload">Görsel seç<input type="file" id="bgFile" accept="image/*" hidden></label>
+      <label class="row">Karartma <input type="range" id="bgDim" min="0" max="0.85" step="0.05" value="0"></label>
+      <label class="row">Bulanıklık <input type="range" id="bgBlur" min="0" max="0.6" step="0.05" value="0"></label>
+      <button id="bgImgRemove" class="ghost sm">Görseli kaldır</button>
+    </section>
+
+    <section data-tab="marka">
+      <h3>Marka kiti</h3>
+      <div class="brand-logo">
+        <div id="logoPrev" class="logo-prev">Logo yok</div>
+        <label class="upload sm">Logo yükle<input type="file" id="logoFile" accept="image/*" hidden></label>
+        <button id="logoDel" class="ghost sm">Kaldır</button>
+      </div>
+      <label class="col">Marka adı <input id="bName" type="text"></label>
+      <label class="col">Site adresi <input id="bSite" type="text"></label>
+      <label class="col">Kullanıcı adı <input id="bHandle" type="text"></label>
+      <div class="checks">
+        <label><input type="checkbox" id="bShowName"> Adı göster</label>
+        <label><input type="checkbox" id="bShowSite"> Siteyi göster</label>
+        <label><input type="checkbox" id="bShowHandle"> Kullanıcı adını göster</label>
+      </div>
+      <label class="row">Konum
+        <select id="bPos">
+          <option value="tl">Sol üst</option><option value="tc">Üst orta</option><option value="tr">Sağ üst</option>
+          <option value="bl">Sol alt</option><option value="bc">Alt orta</option><option value="br">Sağ alt</option>
+        </select>
+      </label>
+      <label class="row">Boyut <input type="range" id="bScale" min="0.5" max="2" step="0.1"></label>
+      <h4>Marka renkleri</h4>
+      <div class="row" id="bColors"></div>
+      <label class="row">Varsayılan font <select id="bFont"></select></label>
+      <label><input type="checkbox" id="bAuto"> Yeni tasarımlara markayı otomatik ekle</label>
+      <button id="brandAdd" class="primary full">Markayı tasarıma ekle / güncelle</button>
+    </section>
+
+    <section data-tab="secili">
+      <h3>Seçili öğe</h3>
+      <div id="props"><p class="hint">Düzenlemek için tuvalde bir öğeye dokun.</p></div>
+      <h4>Katmanlar</h4>
+      <ol class="layers" id="layers"></ol>
+    </section>
+
+    <section data-tab="tasarimlar">
+      <h3>Tasarımlarım</h3>
+      <div class="row"><button id="newBtn" class="ghost sm">Yeni boş tasarım</button><button id="saveAsBtn" class="ghost sm">Farklı kaydet</button></div>
+      <div class="designs" id="designs"></div>
+    </section>
+  </aside>
+
+  <section class="stage" id="stage">
+    <div class="wrap" id="wrap">
+      <canvas id="c"></canvas>
+      <div id="guides"></div>
+    </div>
+    <div class="stagebar">
+      <label><input type="checkbox" id="guideToggle" checked> Kılavuz</label>
+      <span id="sizeInfo"></span>
+      <span id="saveState"></span>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlDialog">
+  <form method="dialog">
+    <h3>İndir</h3>
+    <label class="row">Biçim
+      <select id="dlType"><option value="png">PNG (en net)</option><option value="jpg">JPG (küçük dosya)</option></select>
+    </label>
+    <label class="row">JPG kalitesi <input type="range" id="dlQ" min="0.6" max="1" step="0.02" value="0.92"></label>
+    <p class="hint" id="dlInfo"></p>
+    <div class="row end">
+      <button value="cancel" class="ghost">Vazgeç</button>
+      <button id="shareBtn" class="ghost" type="button">Paylaş</button>
+      <button id="dlGo" class="primary" type="button">İndir</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js"></script>
+<script src="js/store.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
