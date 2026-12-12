@@ -1,5 +1,5 @@
 // Ağ öncelikli önbellek: çevrimdışıyken son sürüm açılır
-const CACHE = 'hpdesign-v1';
+const CACHE = 'hpdesign-v2';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

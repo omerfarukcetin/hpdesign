@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Montserrat:ital,wght@0,500;0,700;0,800;0,900;1,700&family=Poppins:wght@400;600;800&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Reem+Kufi:wght@400;700&family=Oswald:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Montserrat:ital,wght@0,500;0,700;0,800;0,900;1,700&family=Poppins:wght@400;600;800&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Reem+Kufi:wght@400;700&family=Oswald:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,6 +18,7 @@
   <div class="logo"><img src="icons/icon-192.png" alt=""><b>HP Design</b></div>
   <select id="fmt" title="Boyut"></select>
   <div class="spacer"></div>
+  <button id="altBtn" class="ghost alt" title="Renk ve arka plan alternatifi">✦ Alternatif</button>
   <button id="undo" class="icon" title="Geri al (Ctrl+Z)">↶</button>
   <button id="redo" class="icon" title="İleri al (Ctrl+Y)">↷</button>
   <button id="theme" class="icon" title="Tema">◐</button>
@@ -29,8 +30,22 @@
   <nav class="rail" id="rail"></nav>
   <aside class="panel" id="panel">
     <section data-tab="sablon">
-      <h3>Şablonlar</h3>
-      <p class="hint">Şablon seçili boyuta göre yerleşir. Yazılara dokunup düzenleyebilirsin.</p>
+      <h3>Hazır şablonlar</h3>
+      <p class="hint">Metnini yaz, bütün şablonlar onunla dolsun. Vurgulamak istediğin kelimeleri <b>*yıldız*</b> arasına al. Boş bırakırsan örnek metinler görünür.</p>
+      <div class="content-form" id="contentForm">
+        <label class="col">Üst satır / başlık <input type="text" data-f="ust" placeholder="Örn: Efendimiz buyurdular ki;"></label>
+        <label class="col">Ana metin <textarea data-f="metin" placeholder="Paylaşacağın söz, hadis, meal..."></textarea></label>
+        <label class="col">Vurgulu satır (fırça/etiket üstünde) <input type="text" data-f="vurgu" placeholder="Öne çıkacak kısa cümle"></label>
+        <label class="col">Kaynak <input type="text" data-f="kaynak" placeholder="Örn: Hadîs-i Şerif, Buhârî"></label>
+        <details><summary>Diğer alanlar</summary>
+          <label class="col">Arapça metin <input type="text" data-f="arapca" dir="rtl"></label>
+          <label class="col">Alt metin <textarea data-f="alt"></textarea></label>
+          <label class="col">Kapanış satırı <input type="text" data-f="kapanis"></label>
+          <label class="col">Maddeler (her satır bir madde) <textarea data-f="maddeler"></textarea></label>
+          <label class="col">Bölüm numarası (YouTube) <input type="text" data-f="no" placeholder="195"></label>
+        </details>
+        <div class="row"><button id="previewBtn" class="primary sm">Önizlemeleri güncelle</button><button id="contentClear" class="ghost sm">Temizle</button></div>
+      </div>
       <div class="tpl-grid" id="tplGrid"></div>
     </section>
 
@@ -51,27 +66,62 @@
     </section>
 
     <section data-tab="gorsel">
-      <h3>Görsel</h3>
+      <h3>Yapay zekâ ile görsel</h3>
+      <div class="chips" id="aiPresets"></div>
+      <textarea id="aiPrompt" placeholder="Ne görmek istiyorsun? Türkçe yazabilirsin. Örn: gün batımında sisli dağlar, solda yapraklı bir ağaç ve tahta bank"></textarea>
+      <div class="chips" id="aiStyles"></div>
+      <div class="checks">
+        <label><input type="checkbox" id="aiNoFig" checked> İnsan ve hayvan figürü olmasın</label>
+        <label><input type="checkbox" id="aiNoText" checked> Görselde yazı olmasın</label>
+        <label><input type="checkbox" id="aiSpace" checked> Ortada yazı için boşluk bıraksın</label>
+      </div>
+      <label class="row">Servis
+        <select id="aiProvider"><option value="pollinations">Ücretsiz (Pollinations)</option><option value="gemini">Gemini (Nano Banana)</option></select>
+      </label>
+      <div id="aiGeminiBox" class="sub">
+        <label class="col">Gemini API anahtarı <input type="text" id="aiKey" class="gkey" placeholder="AIza..." autocomplete="off"></label>
+        <label class="row">Model <select id="aiModel">
+          <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite (en ucuz)</option>
+          <option value="gemini-3.1-flash-image">Nano Banana 2</option>
+          <option value="gemini-3-pro-image">Nano Banana Pro (en kaliteli)</option>
+        </select></label>
+      </div>
+      <button id="aiGo" class="primary full">Görsel üret</button>
+      <p class="hint" id="aiStatus"></p>
+      <div class="thumbs ai" id="aiResults"></div>
+      <h4>Kendi görselin</h4>
       <label class="upload">Görsel yükle<input type="file" id="imgFile" accept="image/*" multiple hidden></label>
-      <p class="hint">Yüklediğin görseli seçip “Arka plan yap” diyebilirsin. Yapay zekâ ile görsel üretme 3. aşamada gelecek.</p>
       <div class="thumbs" id="recentImgs"></div>
     </section>
 
     <section data-tab="arkaplan">
       <h3>Arka plan</h3>
-      <label class="row">Düz renk <input type="color" id="bgColor" value="#ffffff"></label>
-      <h4>Degrade</h4>
+      <h4>Hazır sahneler</h4>
+      <div class="scene-grid" id="sceneGrid"></div>
+      <button id="sceneShuffle" class="ghost sm">Sahneyi yeniden çiz</button>
+      <h4>Desen katmanı</h4>
+      <div class="pat-grid" id="patGrid"></div>
+      <div class="row"><input type="color" id="patColor" value="#e9b44a">
+        <label class="row" style="flex:1;margin:0">Yoğunluk <input type="range" id="patOp" min="0.02" max="0.5" step="0.01" value="0.08"></label></div>
+      <label class="row">Desen boyu <input type="range" id="patScale" min="0.4" max="3" step="0.1" value="1"></label>
+      <h4>Renk ve degrade</h4>
       <div class="grad-grid" id="gradGrid"></div>
       <div class="row">
+        <input type="color" id="bgColor" value="#ffffff" title="Düz renk">
         <input type="color" id="g1" value="#0f7f7c"><input type="color" id="g2" value="#0a4a48">
-        <select id="gAngle"><option value="180">↓</option><option value="135">↘</option><option value="90">→</option><option value="45">↗</option><option value="radial">◎</option></select>
+        <select id="gAngle" style="width:auto"><option value="180">↓</option><option value="135">↘</option><option value="90">→</option><option value="45">↗</option><option value="radial">◎</option></select>
         <button id="gApply" class="ghost sm">Uygula</button>
       </div>
-      <h4>Arka plan görseli</h4>
-      <label class="upload">Görsel seç<input type="file" id="bgFile" accept="image/*" hidden></label>
-      <label class="row">Karartma <input type="range" id="bgDim" min="0" max="0.85" step="0.05" value="0"></label>
+      <h4>Fotoğraf</h4>
+      <label class="upload">Arka plan görseli seç<input type="file" id="bgFile" accept="image/*" hidden></label>
       <label class="row">Bulanıklık <input type="range" id="bgBlur" min="0" max="0.6" step="0.05" value="0"></label>
       <button id="bgImgRemove" class="ghost sm">Görseli kaldır</button>
+      <h4>Okunurluk katmanı</h4>
+      <div class="row">
+        <select id="ovColor" style="width:auto"><option value="#000000">Koyu</option><option value="#ffffff">Beyaz sis</option><option value="#f6ecd4">Krem sis</option><option value="#0f3d36">Yeşil</option></select>
+        <select id="ovMode" style="width:auto"><option value="duz">Her yer</option><option value="merkez">Ortası</option><option value="alt">Alt kısım</option><option value="ust">Üst kısım</option></select>
+      </div>
+      <label class="row">Yoğunluk <input type="range" id="ovAmt" min="0" max="0.9" step="0.05" value="0"></label>
     </section>
 
     <section data-tab="marka">
@@ -89,6 +139,8 @@
         <label><input type="checkbox" id="bShowSite"> Siteyi göster</label>
         <label><input type="checkbox" id="bShowHandle"> Kullanıcı adını göster</label>
       </div>
+      <label class="row">Görünüm <select id="bStyle"><option value="hap">Altın kenarlı hap</option><option value="yazi">Sade yazı</option></select></label>
+      <label class="row">Hap rengi <input type="color" id="bPill" value="#0f3d36"></label>
       <label class="row">Konum
         <select id="bPos">
           <option value="tl">Sol üst</option><option value="tc">Üst orta</option><option value="tr">Sağ üst</option>
@@ -108,6 +160,28 @@
       <div id="props"><p class="hint">Düzenlemek için tuvalde bir öğeye dokun.</p></div>
       <h4>Katmanlar</h4>
       <ol class="layers" id="layers"></ol>
+    </section>
+
+    <section data-tab="ses">
+      <h3>Seslendirme</h3>
+      <p class="hint">Tasarımdaki yazıyı Gemini ile seslendir ya da kendi sesini kaydet. Sonra görselle birleştirip video (Reels/Shorts) olarak indir.</p>
+      <label class="col">Okunacak metin <textarea id="vText" rows="5"></textarea></label>
+      <button id="vFromDesign" class="ghost sm">Metni tasarımdan al</button>
+      <h4>Gemini sesi</h4>
+      <label class="row">Ses <select id="vVoice"></select></label>
+      <label class="row">Tarz <select id="vStyle"></select></label>
+      <label class="row">Hız <select id="vSpeed"><option value="yavas">Yavaş</option><option value="normal" selected>Normal</option><option value="hizli">Hızlı</option></select></label>
+      <label class="col">Gemini API anahtarı <input type="text" class="gkey" placeholder="AIza..." autocomplete="off"></label>
+      <button id="vSpeak" class="primary full">Seslendir</button>
+      <h4>Ya da kendi sesin</h4>
+      <button id="vMic" class="ghost full">● Mikrofonla kaydet</button>
+      <p class="hint" id="vStatus"></p>
+      <audio id="vAudio" controls style="width:100%;display:none"></audio>
+      <h4>Video</h4>
+      <label class="row">Hareket <select id="vMotion"><option value="yakinlas">Yavaş yakınlaşma</option><option value="belir">Belirerek</option><option value="sabit">Sabit</option></select></label>
+      <div class="row"><button id="vVideo" class="primary">Video oluştur</button><button id="vWav" class="ghost">Sesi indir</button></div>
+      <video id="vPreview" controls playsinline style="width:100%;display:none;border-radius:10px;margin-top:8px"></video>
+      <div class="row" id="vVideoBtns" style="display:none"><button id="vVidDl" class="primary">Videoyu indir</button><button id="vVidShare" class="ghost">Paylaş</button></div>
     </section>
 
     <section data-tab="tasarimlar">
@@ -150,6 +224,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js"></script>
 <script src="js/store.js"></script>
+<script src="js/deco.js"></script>
+<script src="js/backgrounds.js"></script>
+<script src="js/voice.js"></script>
 <script src="js/templates.js"></script>
 <script src="js/app.js"></script>
 </body>

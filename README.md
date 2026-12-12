@@ -2,22 +2,26 @@
 
 Huzur Pınarı sosyal medya hesapları için tarayıcıda çalışan tasarım stüdyosu (PWA).
 
-## 1. aşama (bu sürüm)
-- **Boyutlar:** Instagram kare ve dikey, Story/Reels/Shorts, YouTube küçük resim (1280×720), YouTube kanal kapağı (2560×1440), Facebook/X bağlantı görseli. Güvenli alan kılavuzları da var: kanal kapağında her cihazda görünen 1546×423 alan, küçük resimde süre etiketinin yeri.
-- **Şablonlar:** Ayet kartı, Hadis kartı, Güzel söz, Hayırlı Cumalar, Kandil tebriği, YouTube küçük resim, Kanal kapağı, Boş tuval
-- **Metin:** Başlık, gövde, Arapça (Amiri, Scheherazade, Naskh, Kufi), kaynak. Font, renk, kontur, gölge, vurgu zemini, satır ve harf aralığı ayarlanabilir.
-- **Öğeler:** Sekiz köşeli yıldız, kemer (mihrap), çerçeve, süslü ayraç, temel şekiller
-- **Arka plan:** Düz renk, hazır ve özel degrade, görsel (karartma ve bulanıklık ile)
-- **Marka kiti:** Logo, marka adı, site, kullanıcı adı, konum, renkler, varsayılan font. Yeni tasarımlara otomatik eklenebilir.
-- **Kayıt:** Taslak otomatik kaydedilir. Tasarımlar cihazda (IndexedDB) saklanır.
-- **Dışa aktarma:** PNG/JPG olarak tam çözünürlükte indirme, telefonda paylaşma
-- Geri al / ileri al, ortaya yapışma, katmanlar, kilitleme, açık/koyu tema
+## Neler var
+- **Hazır şablonlar:** Metni bir kez yaz; tüm şablonlar onunla önizlenir. Biri seçilince açılır. `*yıldız*` arasındaki kelimeler vurgulanır.
+  - Gönderi stilleri: Doğa + fırça vurgu, Gece + etiketler, Bordo çerçeve, Çerçeveli hadis, Numaralı liste, Sade söz, Kitap / alıntı
+  - YouTube: kalın vurgu (sarı/kırmızı fırça, bölüm no), altın başlık (etiket + yaldız)
+  - Klasik: Ayet, Gece camii, Mihrap duası, Hadis, Hayırlı Cumalar, Kandil, Güzel söz, Kanal kapağı
+- **Vurgu zeminleri:** fırça darbesi, Osmanlı etiketi, altın kenarlı hap, kartuş, ok kutu, sekizgen/daire rozet, eğik şerit, yumuşak kutu. Herhangi bir yazıya tek seçimle eklenir, yazıyla birlikte hareket eder.
+- **Yazı stilleri:** Sade, Konturlu (YouTube), Altın yaldız, Gölgeli, Parlak
+- **Arka plan:** 15 hazır sahne (dağlarda gün doğumu, gece ve cami, bordo kadife, krem tezhip, kandiller, mihrap...), 12 İslami desen katmanı, degrade, fotoğraf, okunurluk katmanı (koyu / beyaz sis, her yer / ortası / alt / üst)
+- **Yapay zekâ ile görsel:** Ücretsiz (Pollinations) veya Gemini (Nano Banana). Hazır konu kısayolları ve stiller var; figür ve yazı içermemesi seçilebilir.
+- **✦ Alternatif:** Tek tuşla renk paleti ve arka plan değişir.
+- **Seslendirme:** Gemini TTS (23 ses, 5 okuma tarzı) veya mikrofonla kendi sesin. Görsel + ses birleşip MP4/WebM video olur (yakınlaşma / belirme hareketi).
+- **Öğeler:** altın ayraç, laleli ayraç, lale süsü, kartuş çerçeve, cami silueti, hilal, fener, sekiz köşe yıldız, kemer, numara rozeti, site hapı
+- **Boyutlar:** Instagram kare/dikey, Story/Reels/Shorts, YouTube küçük resim, YouTube kanal kapağı, Facebook/X (güvenli alan kılavuzlarıyla)
+- **Marka kiti:** altın kenarlı huzurpinari.com hapı veya sade yazı, logo, konum
+- Kayıtlı tasarımlar, otomatik taslak, geri al/ileri al, PNG/JPG indirme ve paylaşma
 
-## Sonraki aşamalar
-2. Supabase hesabı ile senkron (Sefer ve Bir İki Satır ile aynı hesap), daha fazla şablon
-3. Gemini ile metin önerisi (başlık, açıklama, hashtag) ve görsel üretme
-4. Gemini TTS ile seslendirme + görsel ve altyazıyla MP4 (Reels/Shorts)
-5. Telegram'a gönderme
+Gemini anahtarı yalnızca bu cihazda (tarayıcıda) saklanır.
+
+## Sonraki aşama
+Sefer ve Bir İki Satır ile aynı Supabase hesabıyla giriş: tasarımlar, marka kiti ve Gemini anahtarı senkron. Telegram'a gönderme.
 
 ## Yayın
-Settings → Pages → Branch: `main` / root. Adres: `https://omerfarukcetin.github.io/hpdesign/`
+Settings → Pages → Branch: `main` / root → `https://omerfarukcetin.github.io/hpdesign/`

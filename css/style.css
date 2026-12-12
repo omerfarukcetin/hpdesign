@@ -134,3 +134,33 @@ dialog h3{margin:0 0 10px}
   .tpl-grid{grid-template-columns:repeat(3,1fr)}
   .designs{grid-template-columns:repeat(3,1fr)}
 }
+
+.alt{color:var(--saffron);border-color:color-mix(in srgb,var(--saffron) 50%,var(--line))}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chips button{padding:5px 10px;font-size:12px;border-radius:999px;font-weight:600}
+.chips button.on{background:var(--turq);border-color:var(--turq);color:#fff}
+.sub{border-left:3px solid var(--line);padding-left:10px;margin:6px 0}
+.scene-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.scene-grid button{padding:0;border-radius:10px;overflow:hidden;aspect-ratio:1;position:relative;border:2px solid var(--line)}
+.scene-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.scene-grid span{position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:3px;background:rgba(0,0,0,.55);color:#fff}
+.pat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pat-grid button{aspect-ratio:1;padding:0;border-radius:10px;background-color:#0f3d36;background-size:28px;border:2px solid var(--line);font-size:10px;color:#fff}
+.pat-grid button.on,.scene-grid button.on{border-color:var(--saffron)}
+.thumbs.ai img{aspect-ratio:auto;max-height:140px}
+.thumbs .gen{position:relative}
+.thumbs .gen div{display:flex;gap:4px;margin-top:4px}
+.thumbs .gen button{flex:1;padding:4px;font-size:10px}
+.deco-sw{display:flex;gap:5px;flex-wrap:wrap}
+.deco-sw button{width:26px;height:26px;border-radius:7px;padding:0;border:2px solid var(--line)}
+.deco-sw button.on{border-color:var(--turq)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.presets button{font-size:12px;padding:6px 9px}
+
+.content-form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:12px}
+.content-form details{margin:4px 0}
+.content-form summary{cursor:pointer;font-size:12px;color:var(--turq);font-weight:700;padding:4px 0}
+.content-form textarea{min-height:56px}
+.tpl.prev{padding:0;overflow:hidden;position:relative;aspect-ratio:auto}
+.tpl.prev img{width:100%;display:block}
+.tpl.prev span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:4px 6px;text-align:left}
